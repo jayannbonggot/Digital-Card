@@ -1,0 +1,670 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap');
+
+  #cs-root * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+  #cs-root { background:#F7F6F2; color:#17181C; padding:24px; border-radius:16px; }
+  #cs-root h1 { font-family:'Fraunces', Georgia, serif; font-size:22px; font-weight:600; margin:0; }
+  #cs-root .cs-sub { font-size:13px; color:#6B6A63; margin:4px 0 0; }
+  #cs-root .cs-head { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:8px; }
+  #cs-status { font-size:12px; white-space:nowrap; }
+  #cs-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:32px; }
+  #cs-tabs { display:flex; gap:4px; margin-bottom:24px; border-bottom:1px solid #DEDBD1; overflow-x:auto; }
+  .cs-tab-btn { padding:10px 14px; font-size:13px; font-weight:600; background:none; border:none; border-bottom:2px solid transparent; color:#9B9A92; cursor:pointer; white-space:nowrap; }
+  .cs-tab-btn.active { color:#17181C; border-bottom-color:#1F4E5F; }
+  .cs-panel { display:none; }
+  .cs-panel.active { display:block; }
+  .cs-field { display:block; margin-bottom:16px; }
+  .cs-field-label { display:block; font-size:12px; font-weight:600; letter-spacing:0.02em; color:#6B6A63; margin-bottom:6px; text-transform:uppercase; }
+  .cs-hint { display:block; font-size:12px; color:#9B9A92; margin-top:4px; }
+  .cs-input, .cs-select { width:100%; padding:10px 12px; border-radius:10px; border:1px solid #DEDBD1; font-size:14px; color:#17181C; background:#fff; outline:none; }
+  .cs-input:focus, .cs-select:focus { border-color:#1F4E5F; }
+  .cs-color { width:60px; height:36px; padding:2px; cursor:pointer; }
+  .cs-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:8px; border:1px solid #DEDBD1; background:#fff; font-size:13px; color:#17181C; cursor:pointer; }
+  .cs-btn:hover { background:#F2F1ED; }
+  .cs-toggle { width:40px; height:22px; border-radius:999px; border:none; position:relative; cursor:pointer; flex-shrink:0; background:#DEDBD1; transition:background .15s ease; }
+  .cs-toggle.on { background:#1F4E5F; }
+  .cs-toggle-knob { position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:left .15s ease; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .cs-toggle.on .cs-toggle-knob { left:20px; }
+  .cs-upload-row { display:flex; align-items:center; gap:12px; }
+  .cs-thumb { width:56px; height:56px; border-radius:10px; border:1px solid #DEDBD1; background:#F2F1ED center/cover no-repeat; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#B4B2A9; }
+  .cs-group-title { font-size:13px; font-weight:600; color:#6B6A63; text-transform:uppercase; letter-spacing:0.02em; margin:0 0 12px; }
+  .cs-contact-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .cs-contact-icon { width:32px; height:32px; border-radius:8px; background:#F2F1ED; display:flex; align-items:center; justify-content:center; flex-shrink:0; color:#6B6A63; font-size:11px; font-weight:600; }
+  .cs-error { font-size:12px; color:#B23B3B; margin-top:6px; }
+
+  .cs-card-wrap { position:sticky; top:16px; }
+  .cs-card { width:100%; max-width:360px; margin:0 auto; border-radius:24px; overflow:hidden; border:1px solid #DEDBD1; box-shadow:0 24px 48px -24px rgba(23,24,28,.35), 0 2px 8px rgba(23,24,28,.08); }
+  .cs-card-banner { height:128px; background-size:cover; background-position:center; }
+  .cs-card-body { padding:0 24px 24px; margin-top:-44px; text-align:center; }
+  .cs-card-avatar { width:88px; height:88px; margin:0 auto; border:4px solid #fff; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; color:#9B9A92; background-color:#DEDBD1; }
+  .cs-card-logo { height:22px; margin-top:12px; object-fit:contain; }
+  .cs-card-name { font-family:'Fraunces', Georgia, serif; font-size:22px; font-weight:600; margin:14px 0 2px; }
+  .cs-card-title { font-size:14px; margin:0 0 2px; font-weight:500; }
+  .cs-card-company { font-size:13px; color:#6B6A63; margin:0; }
+  .cs-card-rule { height:2px; width:40px; margin:16px auto; }
+  .cs-card-contacts { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+  .cs-card-contacts a { font-size:13px; text-decoration:none; }
+  .cs-card-icons { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .cs-card-icon { width:36px; height:36px; border-radius:50%; background:#F2F1ED; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:11px; font-weight:600; }
+  .cs-actions { display:flex; justify-content:center; gap:8px; margin-top:20px; flex-wrap:wrap; }
+  .cs-qr-block { margin-top:24px; padding-top:20px; border-top:1px solid #DEDBD1; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .cs-qr-block img { border-radius:10px; border:1px solid #DEDBD1; }
+  .cs-note { font-size:12px; color:#9B9A92; text-align:center; margin-top:16px; line-height:1.5; }
+</style>
+
+<div id="cs-root">
+  <div class="cs-head">
+    <div>
+      <h1>Card studio</h1>
+      <p class="cs-sub">Build your digital business card. Changes save automatically.</p>
+    </div>
+    <span id="cs-status"></span>
+  </div>
+
+  <div id="cs-grid">
+    <div>
+      <div id="cs-tabs"></div>
+      <div id="cs-panel-profile" class="cs-panel"></div>
+      <div id="cs-panel-cover" class="cs-panel"></div>
+      <div id="cs-panel-contact" class="cs-panel"></div>
+      <div id="cs-panel-appearance" class="cs-panel"></div>
+    </div>
+
+    <div>
+      <div class="cs-card-wrap">
+        <div id="cs-card"></div>
+        <div class="cs-actions">
+          <button class="cs-btn" id="cs-save-contact">Save contact</button>
+          <button class="cs-btn" id="cs-share">Share</button>
+          <button class="cs-btn" id="cs-copy">Copy details</button>
+        </div>
+        <div class="cs-qr-block" id="cs-qr"></div>
+        <p class="cs-note">This preview is your public card. Data saves privately to your browser session — there's no hosted public link or login yet since this runs without a backend server. The QR code encodes your contact details directly, so it works without one.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var ICON = {
+    phone: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>',
+    user: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+    image: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+  };
+
+  var PLATFORMS = [
+    { key:'phone', label:'Phone', badge:ICON.phone, placeholder:'+63 900 000 0000', group:'Contact' },
+    { key:'email', label:'Email', badge:ICON.mail, placeholder:'name@email.com', group:'Contact' },
+    { key:'website', label:'Website', badge:ICON.globe, placeholder:'https://example.com', group:'Contact' },
+    { key:'linkedin', label:'LinkedIn', badge:'in', group:'Professional & social', placeholder:'Profile URL' },
+    { key:'facebook', label:'Facebook', badge:'FB', group:'Professional & social', placeholder:'Profile URL' },
+    { key:'instagram', label:'Instagram', badge:'IG', group:'Professional & social', placeholder:'Profile URL' },
+    { key:'tiktok', label:'TikTok', badge:'TT', group:'Professional & social', placeholder:'Profile URL' },
+    { key:'x', label:'X', badge:'X', group:'Professional & social', placeholder:'Profile URL' },
+    { key:'artstation', label:'ArtStation', badge:'AS', group:'Professional & social', placeholder:'Profile URL' },
+    { key:'slack', label:'Slack', badge:'SL', group:'Professional & social', placeholder:'Workspace link' },
+    { key:'discord', label:'Discord', badge:'DC', group:'Professional & social', placeholder:'Username or invite link' },
+    { key:'viber', label:'Viber', badge:'VB', group:'Messaging', placeholder:'Phone number' },
+    { key:'telegram', label:'Telegram', badge:'TG', group:'Messaging', placeholder:'@username' },
+    { key:'whatsapp', label:'WhatsApp', badge:'WA', group:'Messaging', placeholder:'Phone number' },
+    { key:'wechat', label:'WeChat', badge:'WC', group:'Messaging', placeholder:'WeChat ID' },
+    { key:'kakaotalk', label:'KakaoTalk', badge:'KT', group:'Messaging', placeholder:'Channel link' },
+    { key:'line', label:'LINE', badge:'LN', group:'Messaging', placeholder:'LINE ID or link' },
+    { key:'teams', label:'Microsoft Teams', badge:'MT', group:'Microsoft', placeholder:'Contact link' },
+    { key:'outlook', label:'Outlook', badge:'OL', group:'Microsoft', placeholder:'Email address' },
+    { key:'yahoo', label:'Yahoo Mail', badge:'YM', group:'Email', placeholder:'Email address' }
+  ];
+  var GROUPS = ['Contact', 'Professional & social', 'Messaging', 'Microsoft', 'Email'];
+  var STORAGE_KEY = 'card-data-v1';
+  var FONT_STACKS = { serif: "'Fraunces', Georgia, serif", sans: "'Inter', -apple-system, sans-serif", mono: "'IBM Plex Mono', monospace" };
+
+  var state = {
+    profile: { fullName:'', jobTitle:'', company:'' },
+    images: { banner:null, profileImage:null, logo:null, logoVisible:true },
+    fields: {},
+    visibility: {},
+    appearance: { bg:'#FFFFFF', primary:'#1F4E5F', accent:'#B8863B', text:'#17181C', radius:20, shape:'circle', font:'serif' }
+  };
+  PLATFORMS.forEach(function (p) { state.fields[p.key] = ''; state.visibility[p.key] = true; });
+
+  var loaded = false;
+  var saveTimer = null;
+  var tabs = ['profile','cover','contact','appearance'];
+  var tabLabels = { profile:'Profile', cover:'Cover', contact:'Contact & social', appearance:'Appearance' };
+  var activeTab = 'profile';
+
+  function $(id) { return document.getElementById(id); }
+
+  function normalizeUrl(v) {
+    if (!v) return '';
+    var t = v.trim();
+    if (/^javascript:/i.test(t)) return '';
+    if (/^(https?:\/\/)/i.test(t)) return t;
+    if (/^(mailto:|tel:)/i.test(t)) return t;
+    return 'https://' + t;
+  }
+  function digitsOnly(v) { return (v || '').replace(/[^\d+]/g, ''); }
+  function buildHref(key, value) {
+    if (!value) return '';
+    var v = value.trim();
+    switch (key) {
+      case 'phone': return 'tel:' + digitsOnly(v);
+      case 'email': case 'yahoo': return 'mailto:' + v;
+      case 'outlook': return v.indexOf('@') > -1 ? 'mailto:' + v : normalizeUrl(v);
+      case 'whatsapp': return 'https://wa.me/' + digitsOnly(v).replace('+', '');
+      case 'viber': return 'viber://chat?number=' + encodeURIComponent(digitsOnly(v));
+      case 'telegram': return v.charAt(0) === '@' ? 'https://t.me/' + v.slice(1) : normalizeUrl(v);
+      case 'line': return v.indexOf('http') === 0 ? v : 'https://line.me/ti/p/' + encodeURIComponent(v);
+      default: return normalizeUrl(v);
+    }
+  }
+
+  function buildVCardText() {
+    var p = state.profile, f = state.fields;
+    var lines = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + (p.fullName || '')];
+    if (p.jobTitle) lines.push('TITLE:' + p.jobTitle);
+    if (p.company) lines.push('ORG:' + p.company);
+    if (f.phone) lines.push('TEL;TYPE=CELL:' + f.phone);
+    if (f.email) lines.push('EMAIL:' + f.email);
+    if (f.website) lines.push('URL:' + normalizeUrl(f.website));
+    lines.push('END:VCARD');
+    return lines.join('\n');
+  }
+
+  function downloadVCard() {
+    var text = buildVCardText();
+    var blob = new Blob([text], { type: 'text/vcard' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = (state.profile.fullName || 'contact').replace(/\s+/g, '_') + '.vcf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function resizeImageFile(file, maxDim, quality, cb, errCb) {
+    var reader = new FileReader();
+    reader.onerror = function () { errCb('Could not read file'); };
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = function () { errCb('Could not decode image'); };
+      img.onload = function () {
+        var width = img.width, height = img.height;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) { height = Math.round(height / width * maxDim); width = maxDim; }
+          else { width = Math.round(width / height * maxDim); height = maxDim; }
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ---------------- persistence ---------------- */
+
+  function scheduleSave() {
+    setStatus('saving');
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      window.storage.set(STORAGE_KEY, JSON.stringify(state)).then(function (result) {
+        setStatus(result ? 'saved' : 'error');
+      }).catch(function () { setStatus('error'); });
+    }, 800);
+  }
+
+  function setStatus(s) {
+    var map = {
+      saving: { text: 'Saving…', color: '#9B9A92' },
+      saved: { text: '✓ All changes saved', color: '#3F7D5C' },
+      error: { text: "Couldn't save — check connection", color: '#B23B3B' }
+    };
+    var m = map[s];
+    var el = $('cs-status');
+    if (!m) { el.textContent = ''; return; }
+    el.textContent = m.text;
+    el.style.color = m.color;
+  }
+
+  function loadState() {
+    window.storage.get(STORAGE_KEY).then(function (res) {
+      if (res && res.value) {
+        try {
+          var parsed = JSON.parse(res.value);
+          state.profile = Object.assign(state.profile, parsed.profile || {});
+          state.images = Object.assign(state.images, parsed.images || {});
+          state.fields = Object.assign(state.fields, parsed.fields || {});
+          state.visibility = Object.assign(state.visibility, parsed.visibility || {});
+          state.appearance = Object.assign(state.appearance, parsed.appearance || {});
+        } catch (e) {}
+      }
+      loaded = true;
+      buildAll();
+    }).catch(function () { loaded = true; buildAll(); });
+  }
+
+  /* ---------------- editor building ---------------- */
+
+  function field(label, inputHtml, hint) {
+    var wrap = document.createElement('div');
+    wrap.className = 'cs-field';
+    var lab = document.createElement('span');
+    lab.className = 'cs-field-label';
+    lab.textContent = label;
+    wrap.appendChild(lab);
+    wrap.appendChild(inputHtml);
+    if (hint) {
+      var h = document.createElement('span');
+      h.className = 'cs-hint';
+      h.textContent = hint;
+      wrap.appendChild(h);
+    }
+    return wrap;
+  }
+
+  function makeTextInput(value, placeholder, onInput) {
+    var input = document.createElement('input');
+    input.className = 'cs-input';
+    input.type = 'text';
+    input.value = value || '';
+    input.placeholder = placeholder || '';
+    input.addEventListener('input', function (e) { onInput(e.target.value); });
+    return input;
+  }
+
+  function makeToggle(checked, label, onChange) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cs-toggle' + (checked ? ' on' : '');
+    btn.setAttribute('aria-pressed', checked);
+    btn.setAttribute('aria-label', label);
+    var knob = document.createElement('span');
+    knob.className = 'cs-toggle-knob';
+    btn.appendChild(knob);
+    btn.addEventListener('click', function () {
+      var next = !btn.classList.contains('on');
+      btn.classList.toggle('on', next);
+      btn.setAttribute('aria-pressed', next);
+      onChange(next);
+    });
+    return btn;
+  }
+
+  function buildImageUploader(container, opts) {
+    // opts: {label, hint, maxDim, getImage, setImage, thumbShape}
+    container.innerHTML = '';
+    var label = document.createElement('span');
+    label.className = 'cs-field-label';
+    label.textContent = opts.label;
+    container.appendChild(label);
+
+    var row = document.createElement('div');
+    row.className = 'cs-upload-row';
+
+    var thumb = document.createElement('div');
+    thumb.className = 'cs-thumb';
+    thumb.style.borderRadius = opts.thumbShape === 'circle' ? '50%' : '10px';
+    function refreshThumb() {
+      var img = opts.getImage();
+      if (img) { thumb.style.backgroundImage = 'url(' + img + ')'; thumb.innerHTML = ''; }
+      else { thumb.style.backgroundImage = 'none'; thumb.innerHTML = ICON.image; }
+    }
+    refreshThumb();
+    row.appendChild(thumb);
+
+    var btnWrap = document.createElement('div');
+    btnWrap.style.display = 'flex';
+    btnWrap.style.gap = '8px';
+
+    var uploadBtn = document.createElement('button');
+    uploadBtn.type = 'button';
+    uploadBtn.className = 'cs-btn';
+    uploadBtn.innerHTML = ICON.upload + '<span>' + (opts.getImage() ? 'Replace' : 'Upload') + '</span>';
+
+    var fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = 'image/jpeg,image/png,image/webp';
+    fileInput.style.display = 'none';
+
+    var errorEl = document.createElement('p');
+    errorEl.className = 'cs-error';
+    errorEl.style.display = 'none';
+
+    uploadBtn.addEventListener('click', function () { fileInput.click(); });
+    fileInput.addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      errorEl.style.display = 'none';
+      if (file.size > 10 * 1024 * 1024) {
+        errorEl.textContent = 'File size exceeds the 10 MB limit. Please choose a smaller image.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+        errorEl.textContent = 'Please upload a JPG, PNG, or WEBP image.';
+        errorEl.style.display = 'block';
+        return;
+      }
+      resizeImageFile(file, opts.maxDim, 0.85, function (dataUrl) {
+        opts.setImage(dataUrl);
+        refreshThumb();
+        uploadBtn.innerHTML = ICON.upload + '<span>Replace</span>';
+        renderRemoveState();
+        scheduleSave();
+        renderCard();
+        renderQR();
+      }, function (msg) {
+        errorEl.textContent = msg;
+        errorEl.style.display = 'block';
+      });
+    });
+
+    btnWrap.appendChild(uploadBtn);
+
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'cs-btn';
+    removeBtn.innerHTML = ICON.trash + '<span>Remove</span>';
+    removeBtn.addEventListener('click', function () {
+      opts.setImage(null);
+      refreshThumb();
+      uploadBtn.innerHTML = ICON.upload + '<span>Upload</span>';
+      renderRemoveState();
+      scheduleSave();
+      renderCard();
+      renderQR();
+    });
+    function renderRemoveState() {
+      removeBtn.style.display = opts.getImage() ? 'inline-flex' : 'none';
+    }
+    renderRemoveState();
+    btnWrap.appendChild(removeBtn);
+
+    row.appendChild(btnWrap);
+    row.appendChild(fileInput);
+    container.appendChild(row);
+
+    if (opts.hint) {
+      var hintEl = document.createElement('p');
+      hintEl.className = 'cs-hint';
+      hintEl.textContent = opts.hint + ' · up to 10 MB';
+      container.appendChild(hintEl);
+    }
+    container.appendChild(errorEl);
+  }
+
+  function buildProfilePanel() {
+    var panel = $('cs-panel-profile');
+    panel.innerHTML = '';
+
+    var photoWrap = document.createElement('div');
+    photoWrap.style.marginBottom = '20px';
+    buildImageUploader(photoWrap, {
+      label: 'Profile photo', hint: 'Half-body photo, square works best', maxDim: 600,
+      thumbShape: state.appearance.shape === 'circle' ? 'circle' : 'square',
+      getImage: function () { return state.images.profileImage; },
+      setImage: function (v) { state.images.profileImage = v; }
+    });
+    panel.appendChild(photoWrap);
+
+    var logoWrap = document.createElement('div');
+    logoWrap.style.marginBottom = '12px';
+    buildImageUploader(logoWrap, {
+      label: 'Company logo (optional)', hint: 'Transparent PNG recommended', maxDim: 400,
+      thumbShape: 'square',
+      getImage: function () { return state.images.logo; },
+      setImage: function (v) { state.images.logo = v; buildProfilePanel(); }
+    });
+    panel.appendChild(logoWrap);
+
+    if (state.images.logo) {
+      var toggleRow = document.createElement('div');
+      toggleRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;';
+      var lab = document.createElement('span');
+      lab.style.fontSize = '13px';
+      lab.textContent = 'Show logo on public card';
+      toggleRow.appendChild(lab);
+      toggleRow.appendChild(makeToggle(state.images.logoVisible, 'Show company logo', function (v) {
+        state.images.logoVisible = v; scheduleSave(); renderCard();
+      }));
+      panel.appendChild(toggleRow);
+    }
+
+    panel.appendChild(field('Full name', makeTextInput(state.profile.fullName, 'Juan Dela Cruz', function (v) {
+      state.profile.fullName = v; scheduleSave(); renderCard(); renderQR();
+    })));
+    panel.appendChild(field('Job position', makeTextInput(state.profile.jobTitle, 'Senior 3D Artist', function (v) {
+      state.profile.jobTitle = v; scheduleSave(); renderCard();
+    })));
+    panel.appendChild(field('Company (optional)', makeTextInput(state.profile.company, 'Neun Farben Corporation', function (v) {
+      state.profile.company = v; scheduleSave(); renderCard();
+    })));
+  }
+
+  function buildCoverPanel() {
+    var panel = $('cs-panel-cover');
+    panel.innerHTML = '';
+    var wrap = document.createElement('div');
+    buildImageUploader(wrap, {
+      label: 'Banner image', hint: 'Recommended 1200 × 400px, wide landscape', maxDim: 1400,
+      thumbShape: 'square',
+      getImage: function () { return state.images.banner; },
+      setImage: function (v) { state.images.banner = v; }
+    });
+    panel.appendChild(wrap);
+    var note = document.createElement('p');
+    note.className = 'cs-hint';
+    note.style.marginTop = '8px';
+    note.textContent = 'The banner sits behind your profile photo at the top of your card. If no image is uploaded, your primary accent color fills the space instead.';
+    panel.appendChild(note);
+  }
+
+  function buildContactPanel() {
+    var panel = $('cs-panel-contact');
+    panel.innerHTML = '';
+    GROUPS.forEach(function (group) {
+      var h = document.createElement('h3');
+      h.className = 'cs-group-title';
+      h.textContent = group;
+      panel.appendChild(h);
+      var groupWrap = document.createElement('div');
+      groupWrap.style.marginBottom = '24px';
+      PLATFORMS.filter(function (p) { return p.group === group; }).forEach(function (p) {
+        var row = document.createElement('div');
+        row.className = 'cs-contact-row';
+
+        var iconWrap = document.createElement('div');
+        iconWrap.className = 'cs-contact-icon';
+        iconWrap.innerHTML = p.badge;
+        row.appendChild(iconWrap);
+
+        var input = makeTextInput(state.fields[p.key], p.placeholder, function (v) {
+          state.fields[p.key] = v; scheduleSave(); renderCard(); renderQR();
+        });
+        input.style.flex = '1';
+        row.appendChild(input);
+
+        row.appendChild(makeToggle(state.visibility[p.key], 'Show ' + p.label + ' on public card', function (v) {
+          state.visibility[p.key] = v; scheduleSave(); renderCard();
+        }));
+
+        groupWrap.appendChild(row);
+      });
+      panel.appendChild(groupWrap);
+    });
+  }
+
+  function buildAppearancePanel() {
+    var panel = $('cs-panel-appearance');
+    panel.innerHTML = '';
+
+    function colorField(label, key) {
+      var input = document.createElement('input');
+      input.type = 'color';
+      input.className = 'cs-color';
+      input.value = state.appearance[key];
+      input.addEventListener('input', function (e) {
+        state.appearance[key] = e.target.value; scheduleSave(); renderCard();
+      });
+      panel.appendChild(field(label, input));
+    }
+    colorField('Primary color', 'primary');
+    colorField('Accent color', 'accent');
+    colorField('Card background', 'bg');
+    colorField('Text color', 'text');
+
+    var fontSelect = document.createElement('select');
+    fontSelect.className = 'cs-select';
+    [['serif','Serif (editorial)'],['sans','Sans (modern)'],['mono','Mono (technical)']].forEach(function (o) {
+      var opt = document.createElement('option'); opt.value = o[0]; opt.textContent = o[1];
+      if (state.appearance.font === o[0]) opt.selected = true;
+      fontSelect.appendChild(opt);
+    });
+    fontSelect.addEventListener('change', function (e) { state.appearance.font = e.target.value; scheduleSave(); renderCard(); });
+    panel.appendChild(field('Name font style', fontSelect));
+
+    var shapeSelect = document.createElement('select');
+    shapeSelect.className = 'cs-select';
+    [['circle','Circle'],['rounded','Rounded square'],['square','Square']].forEach(function (o) {
+      var opt = document.createElement('option'); opt.value = o[0]; opt.textContent = o[1];
+      if (state.appearance.shape === o[0]) opt.selected = true;
+      shapeSelect.appendChild(opt);
+    });
+    shapeSelect.addEventListener('change', function (e) {
+      state.appearance.shape = e.target.value; scheduleSave(); renderCard(); buildProfilePanel();
+    });
+    panel.appendChild(field('Profile photo shape', shapeSelect));
+  }
+
+  function buildTabs() {
+    var nav = $('cs-tabs');
+    nav.innerHTML = '';
+    tabs.forEach(function (t) {
+      var btn = document.createElement('button');
+      btn.className = 'cs-tab-btn' + (activeTab === t ? ' active' : '');
+      btn.textContent = tabLabels[t];
+      btn.addEventListener('click', function () {
+        activeTab = t;
+        buildTabs();
+        tabs.forEach(function (tt) { $('cs-panel-' + tt).classList.toggle('active', tt === t); });
+      });
+      nav.appendChild(btn);
+    });
+  }
+
+  /* ---------------- preview ---------------- */
+
+  function renderCard() {
+    var p = state.profile, img = state.images, f = state.fields, vis = state.visibility, ap = state.appearance;
+    var shapeRadius = ap.shape === 'circle' ? '50%' : ap.shape === 'square' ? '6px' : '18px';
+
+    var visiblePlatforms = PLATFORMS.filter(function (pl) {
+      return pl.key !== 'phone' && pl.key !== 'email' && f[pl.key] && vis[pl.key];
+    });
+
+    var html = '<div class="cs-card" style="background:' + ap.bg + '">';
+    html += '<div class="cs-card-banner" style="background:' + (img.banner ? 'url(' + img.banner + ')' : ap.primary) + ';background-size:cover;background-position:center;"></div>';
+    html += '<div class="cs-card-body">';
+    html += '<div class="cs-card-avatar" style="border-radius:' + shapeRadius + ';' + (img.profileImage ? 'background-image:url(' + img.profileImage + ')' : '') + '">' + (img.profileImage ? '' : ICON.user) + '</div>';
+    if (img.logo && img.logoVisible) html += '<img class="cs-card-logo" src="' + img.logo + '" alt="Company logo" />';
+    html += '<h2 class="cs-card-name" style="color:' + ap.text + ';font-family:' + FONT_STACKS[ap.font] + '">' + escapeHtml(p.fullName || 'Your name') + '</h2>';
+    if (p.jobTitle) html += '<p class="cs-card-title" style="color:' + ap.primary + '">' + escapeHtml(p.jobTitle) + '</p>';
+    if (p.company) html += '<p class="cs-card-company">' + escapeHtml(p.company) + '</p>';
+    html += '<div class="cs-card-rule" style="background:' + ap.accent + '"></div>';
+
+    if ((f.phone && vis.phone) || (f.email && vis.email)) {
+      html += '<div class="cs-card-contacts">';
+      if (f.phone && vis.phone) html += '<a href="' + buildHref('phone', f.phone) + '" style="color:' + ap.text + '">' + escapeHtml(f.phone) + '</a>';
+      if (f.email && vis.email) html += '<a href="' + buildHref('email', f.email) + '" style="color:' + ap.text + '">' + escapeHtml(f.email) + '</a>';
+      html += '</div>';
+    }
+
+    if (visiblePlatforms.length) {
+      html += '<div class="cs-card-icons">';
+      visiblePlatforms.forEach(function (pl) {
+        html += '<a class="cs-card-icon" href="' + buildHref(pl.key, f[pl.key]) + '" target="_blank" rel="noreferrer" aria-label="' + pl.label + '" title="' + pl.label + '" style="color:' + ap.primary + '">' + pl.badge + '</a>';
+      });
+      html += '</div>';
+    }
+
+    html += '</div></div>';
+    $('cs-card').innerHTML = html;
+  }
+
+  function renderQR() {
+    var el = $('cs-qr');
+    var hasContact = state.profile.fullName || state.fields.phone || state.fields.email;
+    if (!hasContact) {
+      el.innerHTML = '<p class="cs-hint" style="text-align:center">Add a name, phone, or email to generate a QR code.</p>';
+      return;
+    }
+    var vcard = buildVCardText();
+    var src = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(vcard);
+    el.innerHTML =
+      '<img src="' + src + '" width="140" height="140" alt="QR code that saves this contact when scanned" onerror="this.parentNode.innerHTML=\'<p class=&quot;cs-error&quot; style=&quot;text-align:center;max-width:220px&quot;>Could not load the QR code — this needs network access to a QR image service, which your environment may be blocking.</p>\'" />' +
+      '<p class="cs-hint" style="text-align:center">Scan to save this contact directly — no hosting needed.</p>';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  /* ---------------- actions ---------------- */
+
+  $('cs-save-contact').addEventListener('click', downloadVCard);
+
+  $('cs-share').addEventListener('click', function () {
+    var p = state.profile, f = state.fields;
+    var text = [p.fullName, p.jobTitle, p.company, f.phone, f.email].filter(Boolean).join(' · ');
+    if (navigator.share) {
+      navigator.share({ title: p.fullName || 'Business card', text: text }).catch(function () {});
+    } else {
+      copySummary();
+    }
+  });
+
+  function copySummary() {
+    var p = state.profile, f = state.fields;
+    var lines = [p.fullName, p.jobTitle, p.company, f.phone, f.email, f.website].filter(Boolean).join('\n');
+    navigator.clipboard.writeText(lines).then(function () {
+      var btn = $('cs-copy');
+      var original = btn.innerHTML;
+      btn.innerHTML = ICON.check + '<span>Copied</span>';
+      setTimeout(function () { btn.innerHTML = original; }, 1800);
+    }).catch(function () {});
+  }
+  $('cs-copy').addEventListener('click', copySummary);
+  $('cs-copy').innerHTML = ICON.copy + '<span>Copy details</span>';
+
+  /* ---------------- init ---------------- */
+
+  function buildAll() {
+    buildTabs();
+    buildProfilePanel();
+    buildCoverPanel();
+    buildContactPanel();
+    buildAppearancePanel();
+    tabs.forEach(function (t) { $('cs-panel-' + t).classList.toggle('active', t === activeTab); });
+    renderCard();
+    renderQR();
+  }
+
+  loadState();
+})();
+</script>
